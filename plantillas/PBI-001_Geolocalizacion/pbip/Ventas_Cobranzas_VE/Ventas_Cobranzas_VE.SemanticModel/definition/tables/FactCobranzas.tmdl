@@ -1,0 +1,87 @@
+table FactCobranzas
+	lineageTag: 91b4be67-0abb-569e-e034-48531aca8ab6
+
+	column CobroID
+		dataType: string
+		isHidden
+		lineageTag: 8a61d94c-64cb-0597-ca91-6c880fd7b37e
+		summarizeBy: none
+		sourceColumn: CobroID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FacturaID
+		dataType: string
+		lineageTag: cd69aa16-6697-083f-f4fa-9ed182111404
+		summarizeBy: none
+		sourceColumn: FacturaID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FechaCobro
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: fc5f2d7e-10c2-fcd1-4aa5-57aac5632266
+		summarizeBy: none
+		sourceColumn: FechaCobro
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ClienteID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ac176965-c593-e9d1-b46f-09d9a8c9e428
+		summarizeBy: none
+		sourceColumn: ClienteID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 2e34641c-a830-f2d3-4609-70ab59110ae2
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontoCobradoUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ad8f6085-9107-e489-f12d-36da9c4e3163
+		summarizeBy: sum
+		sourceColumn: MontoCobradoUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column FormaPago
+		dataType: string
+		lineageTag: f8b7d9bb-487e-4312-eaf6-487b6993a9cc
+		summarizeBy: none
+		sourceColumn: FormaPago
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiasDesdeFactura
+		dataType: int64
+		formatString: 0
+		lineageTag: a5db8063-976f-453e-d2f9-15be8aa34d71
+		summarizeBy: none
+		sourceColumn: DiasDesdeFactura
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactCobranzas = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="FactCobranzas",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"CobroID", type text}, {"FacturaID", type text}, {"FechaCobro", type date}, {"ClienteID", Int64.Type}, {"VendedorID", Int64.Type}, {"MontoCobradoUSD", type number}, {"FormaPago", type text}, {"DiasDesdeFactura", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

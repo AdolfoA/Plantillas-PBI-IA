@@ -1,0 +1,130 @@
+// =====================================================================
+//  MEDIDAS DAX – Reporte de Ventas y Cobranzas con Geolocalización (VE)
+// ---------------------------------------------------------------------
+//  Cómo usarlas (opción rápida):
+//   1. Crea primero una tabla vacía llamada _Medidas
+//      (Inicio > Especificar datos > nombre "_Medidas" > Cargar).
+//   2. Abre la "Vista de consultas DAX" (icono lateral izquierdo),
+//      pega TODO este archivo y pulsa Ejecutar.
+//   3. Haz clic en "Actualizar modelo: agregar X medidas nuevas"
+//      (aparece encima del bloque DEFINE).
+//   4. Ya puedes borrar la columna "Columna1" de la tabla _Medidas.
+//  También puedes copiar cada fórmula (lo que va después del "=")
+//  en Nueva medida.
+// =====================================================================
+
+DEFINE
+
+    // ---------------- VENTAS ----------------
+    MEASURE '_Medidas'[Ventas Netas] =
+        SUM ( FactVentasDetalle[MontoNetoUSD] )
+
+    MEASURE '_Medidas'[Facturación Total] =
+        SUM ( FactFacturas[MontoTotalUSD] )            // incluye IVA
+
+    MEASURE '_Medidas'[Costo de Ventas] =
+        SUM ( FactVentasDetalle[CostoTotalUSD] )
+
+    MEASURE '_Medidas'[Margen Bruto] =
+        [Ventas Netas] - [Costo de Ventas]
+
+    MEASURE '_Medidas'[Margen %] =
+        DIVIDE ( [Margen Bruto], [Ventas Netas] )
+
+    MEASURE '_Medidas'[Unidades Vendidas] =
+        SUM ( FactVentasDetalle[Cantidad] )
+
+    MEASURE '_Medidas'[# Facturas] =
+        DISTINCTCOUNT ( FactFacturas[FacturaID] )
+
+    MEASURE '_Medidas'[Ticket Promedio] =
+        DIVIDE ( [Facturación Total], [# Facturas] )
+
+    MEASURE '_Medidas'[Clientes Activos] =
+        DISTINCTCOUNT ( FactFacturas[ClienteID] )
+
+    MEASURE '_Medidas'[Ventas Año Anterior] =
+        CALCULATE ( [Ventas Netas], SAMEPERIODLASTYEAR ( DimCalendario[Fecha] ) )
+
+    MEASURE '_Medidas'[Crecimiento Ventas %] =
+        DIVIDE ( [Ventas Netas] - [Ventas Año Anterior], [Ventas Año Anterior] )
+
+    MEASURE '_Medidas'[Ventas Acumuladas Año] =
+        TOTALYTD ( [Ventas Netas], DimCalendario[Fecha] )
+
+    MEASURE '_Medidas'[Meta Ventas] =
+        SUMX ( VALUES ( DimCalendario[AñoMes] ), SUM ( DimVendedor[MetaMensualUSD] ) )
+
+    MEASURE '_Medidas'[Cumplimiento Meta %] =
+        DIVIDE ( [Ventas Netas], [Meta Ventas] )
+
+    MEASURE '_Medidas'[% Participación Ventas] =
+        DIVIDE ( [Ventas Netas], CALCULATE ( [Ventas Netas], ALLSELECTED ( DimMunicipio ), ALLSELECTED ( DimEstado ) ) )
+
+    // ---------------- COBRANZAS ----------------
+    MEASURE '_Medidas'[Cobranza] =
+        SUM ( FactCobranzas[MontoCobradoUSD] )
+
+    MEASURE '_Medidas'[Cobranza Año Anterior] =
+        CALCULATE ( [Cobranza], SAMEPERIODLASTYEAR ( DimCalendario[Fecha] ) )
+
+    MEASURE '_Medidas'[Crecimiento Cobranza %] =
+        DIVIDE ( [Cobranza] - [Cobranza Año Anterior], [Cobranza Año Anterior] )
+
+    MEASURE '_Medidas'[% Efectividad Cobranza] =
+        DIVIDE ( [Cobranza], [Facturación Total] )
+
+    MEASURE '_Medidas'[Días Promedio de Cobro] =
+        DIVIDE (
+            SUMX ( FactCobranzas, FactCobranzas[MontoCobradoUSD] * FactCobranzas[DiasDesdeFactura] ),
+            [Cobranza]
+        )
+
+    // ---------------- CARTERA (CxC) ----------------
+    // Saldo al corte de los datos (26-11-2026), según columnas de FactFacturas
+    MEASURE '_Medidas'[Saldo por Cobrar] =
+        SUM ( FactFacturas[SaldoUSD] )
+
+    MEASURE '_Medidas'[Cartera Vencida] =
+        CALCULATE ( SUM ( FactFacturas[SaldoUSD] ), FactFacturas[DiasVencidos] > 0 )
+
+    MEASURE '_Medidas'[Cartera > 90 días] =
+        CALCULATE ( SUM ( FactFacturas[SaldoUSD] ), FactFacturas[DiasVencidos] > 90 )
+
+    MEASURE '_Medidas'[% Cartera Vencida] =
+        DIVIDE ( [Cartera Vencida], [Saldo por Cobrar] )
+
+    MEASURE '_Medidas'[Clientes con Deuda Vencida] =
+        CALCULATE ( DISTINCTCOUNT ( FactFacturas[ClienteID] ), FactFacturas[DiasVencidos] > 0 )
+
+    // Saldo dinámico a la última fecha del filtro de calendario
+    MEASURE '_Medidas'[Saldo a la Fecha] =
+        VAR _f = MAX ( DimCalendario[Fecha] )
+        VAR _fact = CALCULATE ( SUM ( FactFacturas[MontoTotalUSD] ), REMOVEFILTERS ( DimCalendario ), DimCalendario[Fecha] <= _f )
+        VAR _cob  = CALCULATE ( SUM ( FactCobranzas[MontoCobradoUSD] ), REMOVEFILTERS ( DimCalendario ), DimCalendario[Fecha] <= _f )
+        RETURN _fact - _cob
+
+    MEASURE '_Medidas'[DSO (días)] =
+        VAR _f = MAX ( DimCalendario[Fecha] )
+        VAR _fact90 = CALCULATE ( [Facturación Total], DATESINPERIOD ( DimCalendario[Fecha], _f, -90, DAY ) )
+        RETURN DIVIDE ( [Saldo a la Fecha], _fact90 ) * 90
+
+    // ---------------- APOYO PARA MAPAS ----------------
+    // Úsala en Formato > Burbujas > Color > fx > "Valor de campo"
+    MEASURE '_Medidas'[Color Cartera] =
+        SWITCH (
+            TRUE (),
+            ISBLANK ( [Saldo por Cobrar] ), "#B0B7C3",
+            [% Cartera Vencida] > 0.50, "#C0392B",     // rojo
+            [% Cartera Vencida] > 0.30, "#F39C12",     // naranja
+            "#27AE60"                                  // verde
+        )
+
+    MEASURE '_Medidas'[Color Crecimiento] =
+        IF ( [Crecimiento Ventas %] >= 0, "#1F77B4", "#D62728" )
+
+    MEASURE '_Medidas'[Tooltip Ubicación] =
+        SELECTEDVALUE ( DimMunicipio[Municipio], SELECTEDVALUE ( DimEstado[Estado], "Venezuela" ) )
+
+EVALUATE
+    { [Ventas Netas], [Cobranza], [Saldo por Cobrar], [% Efectividad Cobranza] }

@@ -1,0 +1,129 @@
+table DimCliente
+	lineageTag: 77d03550-a17b-f470-f0af-001dd08b3dec
+
+	column ClienteID
+		dataType: int64
+		formatString: 0
+		lineageTag: 03fcedbe-4732-fac2-6b5f-0cfb58174b28
+		summarizeBy: none
+		sourceColumn: ClienteID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cliente
+		dataType: string
+		lineageTag: 66712788-80c0-9ff0-fce0-befdcc1afb65
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column RIF
+		dataType: string
+		lineageTag: 176c9e2a-e537-c4ab-a63b-e994954affba
+		summarizeBy: none
+		sourceColumn: RIF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segmento
+		dataType: string
+		lineageTag: 890c4639-d076-6f95-0277-f8fde36a642a
+		summarizeBy: none
+		sourceColumn: Segmento
+
+		annotation SummarizationSetBy = Automatic
+
+	column MunicipioID
+		dataType: int64
+		formatString: 0
+		lineageTag: c8d586d0-a5dc-05ca-a090-f77a3e9f9e34
+		summarizeBy: none
+		sourceColumn: MunicipioID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstadoID
+		dataType: int64
+		formatString: 0
+		lineageTag: c257836b-59a9-8fdd-f3c0-6eb04e44e91d
+		summarizeBy: none
+		sourceColumn: EstadoID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: 97108b07-8935-e0c7-cd79-55cb198aafe7
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Municipio
+		dataType: string
+		lineageTag: e72d8e22-5423-7296-f868-e55ab548764c
+		summarizeBy: none
+		sourceColumn: Municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitud
+		dataType: double
+		formatString: 0.00000
+		lineageTag: f3a9196b-097a-ca1c-e1d6-f8f0f6c28cbd
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitud
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 2a670a3e-54ae-8faf-680b-5c7d2ccdded5
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiasCredito
+		dataType: int64
+		formatString: 0
+		lineageTag: edb93422-9e8f-b982-044e-90e9fd2530fd
+		summarizeBy: none
+		sourceColumn: DiasCredito
+
+		annotation SummarizationSetBy = Automatic
+
+	column LimiteCreditoUSD
+		dataType: int64
+		formatString: 0
+		lineageTag: 067d1117-113f-6b2a-ada2-0545794194e2
+		summarizeBy: none
+		sourceColumn: LimiteCreditoUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorID
+		dataType: int64
+		formatString: 0
+		lineageTag: 33069553-882f-f240-1f66-cb164e8aafff
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCliente = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="DimCliente",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"ClienteID", Int64.Type}, {"Cliente", type text}, {"RIF", type text}, {"Segmento", type text}, {"MunicipioID", Int64.Type}, {"EstadoID", Int64.Type}, {"Estado", type text}, {"Municipio", type text}, {"Latitud", type number}, {"Longitud", type number}, {"DiasCredito", Int64.Type}, {"LimiteCreditoUSD", Int64.Type}, {"VendedorID", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

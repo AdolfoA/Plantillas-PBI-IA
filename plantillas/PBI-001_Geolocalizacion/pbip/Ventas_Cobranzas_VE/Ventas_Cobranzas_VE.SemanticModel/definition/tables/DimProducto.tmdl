@@ -1,0 +1,58 @@
+table DimProducto
+	lineageTag: 697d688d-fb3d-c304-3438-0fa7d2ba3343
+
+	column ProductoID
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e239b4c-e99a-f621-69ee-0d4cc40695d3
+		summarizeBy: none
+		sourceColumn: ProductoID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Producto
+		dataType: string
+		lineageTag: f12cb0e5-6059-d192-a38e-aef8f74084fc
+		summarizeBy: none
+		sourceColumn: Producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		lineageTag: a873d001-2105-70cd-ca84-1d2140dfa5b7
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrecioUnitarioUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a1c89c0d-8c2e-88e0-11a8-26b1a52e39d6
+		summarizeBy: none
+		sourceColumn: PrecioUnitarioUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostoUnitarioUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f4bbe3fd-26b4-13ee-eb9a-c88b3a71180d
+		summarizeBy: none
+		sourceColumn: CostoUnitarioUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimProducto = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="DimProducto",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"ProductoID", Int64.Type}, {"Producto", type text}, {"Categoria", type text}, {"PrecioUnitarioUSD", type number}, {"CostoUnitarioUSD", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,200 @@
+table _Medidas
+	lineageTag: 402075b6-5c09-17dc-e179-dcc577315059
+
+	measure 'Ventas Netas' = SUM ( FactVentasDetalle[MontoNetoUSD] )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: 9361ae7e-5ffb-db09-4f55-7effcd986612
+
+	measure 'Facturación Total' = SUM ( FactFacturas[MontoTotalUSD] )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: 73dc68a5-4a88-29e5-d07c-25cb4b5b35b6
+
+	measure 'Costo de Ventas' = SUM ( FactVentasDetalle[CostoTotalUSD] )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: f304cc48-72ac-25ab-8cb5-c08c5c449171
+
+	measure 'Margen Bruto' = [Ventas Netas] - [Costo de Ventas]
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: ad233dac-45b4-ac4a-aca5-4019345b4eb2
+
+	measure 'Margen %' = DIVIDE ( [Margen Bruto], [Ventas Netas] )
+		formatString: 0.0%
+		displayFolder: Ventas
+		lineageTag: f88c2b43-b381-07db-6712-16173949dbcd
+
+	measure 'Unidades Vendidas' = SUM ( FactVentasDetalle[Cantidad] )
+		formatString: #,0
+		displayFolder: Ventas
+		lineageTag: 73bea21f-3e4b-78fa-89f0-12404a1b23d0
+
+	measure '# Facturas' = DISTINCTCOUNT ( FactFacturas[FacturaID] )
+		formatString: #,0
+		displayFolder: Ventas
+		lineageTag: 1345b12c-944a-49a8-6bf5-3c4bca66f809
+
+	measure 'Ticket Promedio' = DIVIDE ( [Facturación Total], [# Facturas] )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: 5c260350-c18f-ac0a-6df2-fae4c23e5633
+
+	measure 'Clientes Activos' = DISTINCTCOUNT ( FactFacturas[ClienteID] )
+		formatString: #,0
+		displayFolder: Ventas
+		lineageTag: e1a7313f-d424-b990-fd6d-812395c799cd
+
+	measure 'Ventas Año Anterior' = CALCULATE ( [Ventas Netas], SAMEPERIODLASTYEAR ( DimCalendario[Fecha] ) )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: f048eb44-675d-37b4-2e8c-0f0a28807a62
+
+	measure 'Crecimiento Ventas %' = DIVIDE ( [Ventas Netas] - [Ventas Año Anterior], [Ventas Año Anterior] )
+		formatString: 0.0%
+		displayFolder: Ventas
+		lineageTag: 3607a088-ffeb-7fa9-229a-63e928d6a20a
+
+	measure 'Ventas Acumuladas Año' = TOTALYTD ( [Ventas Netas], DimCalendario[Fecha] )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: 96d8020c-4656-c66a-25e2-9a8c8102413b
+
+	measure 'Meta Ventas' = SUMX ( VALUES ( DimCalendario[AñoMes] ), SUM ( DimVendedor[MetaMensualUSD] ) )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: bcd66e04-1007-1842-274c-f8435d0b217c
+
+	measure 'Cumplimiento Meta %' = DIVIDE ( [Ventas Netas], [Meta Ventas] )
+		formatString: 0.0%
+		displayFolder: Ventas
+		lineageTag: a52ed158-6e99-5c0b-23a8-007d9e75e463
+
+	measure '% Participación Ventas' = DIVIDE ( [Ventas Netas], CALCULATE ( [Ventas Netas], ALLSELECTED ( DimMunicipio ), ALLSELECTED ( DimEstado ) ) )
+		formatString: 0.0%
+		displayFolder: Ventas
+		lineageTag: 4c23e97e-fcba-a637-8af6-88a80d30f3f0
+
+	measure 'Ventas Top 10 Municipios' =
+			VAR _r = RANKX ( ALLSELECTED ( DimMunicipio[MunicipioEstado] ), [Ventas Netas], , DESC )
+			RETURN IF ( _r <= 10, [Ventas Netas] )
+		formatString: \$#,0
+		displayFolder: Ventas
+		lineageTag: 3ac7a0dc-d72b-6b9d-81ee-7fd8a94d35b5
+
+	measure Cobranza = SUM ( FactCobranzas[MontoCobradoUSD] )
+		formatString: \$#,0
+		displayFolder: Cobranzas
+		lineageTag: e4c650b1-6668-c99b-6ee3-9191bc37bd8b
+
+	measure 'Cobranza Año Anterior' = CALCULATE ( [Cobranza], SAMEPERIODLASTYEAR ( DimCalendario[Fecha] ) )
+		formatString: \$#,0
+		displayFolder: Cobranzas
+		lineageTag: bd4b29ed-c71e-5d4f-7420-bd6828a753c7
+
+	measure 'Crecimiento Cobranza %' = DIVIDE ( [Cobranza] - [Cobranza Año Anterior], [Cobranza Año Anterior] )
+		formatString: 0.0%
+		displayFolder: Cobranzas
+		lineageTag: dc95d815-ec8b-40a9-d5ab-8cc53a6a2cea
+
+	measure '% Efectividad Cobranza' = DIVIDE ( [Cobranza], [Facturación Total] )
+		formatString: 0.0%
+		displayFolder: Cobranzas
+		lineageTag: 796e03b9-e15d-e66d-587b-7de629511af6
+
+	measure 'Días Promedio de Cobro' =
+			DIVIDE (
+			    SUMX ( FactCobranzas, FactCobranzas[MontoCobradoUSD] * FactCobranzas[DiasDesdeFactura] ),
+			    [Cobranza]
+			)
+		formatString: #,0
+		displayFolder: Cobranzas
+		lineageTag: ad15f020-6724-fe4d-3e11-d69110154569
+
+	measure 'Saldo por Cobrar' =
+			VAR _s = SUM ( FactFacturas[SaldoUSD] )
+			RETURN IF ( _s > 0, _s )
+		formatString: \$#,0
+		displayFolder: Cartera
+		lineageTag: a9e21db7-82e2-a6b5-a704-cf42a440ca18
+
+	measure 'Cartera Vencida' = CALCULATE ( SUM ( FactFacturas[SaldoUSD] ), FactFacturas[DiasVencidos] > 0 )
+		formatString: \$#,0
+		displayFolder: Cartera
+		lineageTag: f2005784-ce5d-f1bc-13b9-8d2b51950ff2
+
+	measure 'Cartera > 90 días' = CALCULATE ( SUM ( FactFacturas[SaldoUSD] ), FactFacturas[DiasVencidos] > 90 )
+		formatString: \$#,0
+		displayFolder: Cartera
+		lineageTag: 9ee77e67-a4d2-b256-55d8-89845fc77a93
+
+	measure '% Cartera Vencida' = DIVIDE ( [Cartera Vencida], [Saldo por Cobrar] )
+		formatString: 0.0%
+		displayFolder: Cartera
+		lineageTag: 689ddec7-06b8-a24f-d905-b3865bd7fac2
+
+	measure 'Clientes con Deuda Vencida' = CALCULATE ( DISTINCTCOUNT ( FactFacturas[ClienteID] ), FactFacturas[DiasVencidos] > 0 )
+		formatString: #,0
+		displayFolder: Cartera
+		lineageTag: 47fde3ea-da56-d976-1634-b4c886ddefed
+
+	measure 'Saldo a la Fecha' =
+			VAR _f = MAX ( DimCalendario[Fecha] )
+			VAR _fact = CALCULATE ( SUM ( FactFacturas[MontoTotalUSD] ), REMOVEFILTERS ( DimCalendario ), DimCalendario[Fecha] <= _f )
+			VAR _cob = CALCULATE ( SUM ( FactCobranzas[MontoCobradoUSD] ), REMOVEFILTERS ( DimCalendario ), DimCalendario[Fecha] <= _f )
+			RETURN _fact - _cob
+		formatString: \$#,0
+		displayFolder: Cartera
+		lineageTag: 5260960d-0daa-85f6-ff41-9557e491b453
+
+	measure 'DSO (días)' =
+			VAR _f = MAX ( DimCalendario[Fecha] )
+			VAR _fact90 = CALCULATE ( [Facturación Total], DATESINPERIOD ( DimCalendario[Fecha], _f, -90, DAY ) )
+			RETURN DIVIDE ( [Saldo a la Fecha], _fact90 ) * 90
+		formatString: #,0
+		displayFolder: Cartera
+		lineageTag: fa8dc780-8798-4180-75e9-fa565e1fa2fc
+
+	measure 'Color Cartera' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Saldo por Cobrar] ), "#B0B7C3",
+			    [% Cartera Vencida] > 0.50, "#C0392B",
+			    [% Cartera Vencida] > 0.30, "#F39C12",
+			    "#27AE60"
+			)
+		displayFolder: Mapas
+		lineageTag: a6b303af-d7f3-6fac-5d94-842c6d09a3a9
+
+	measure 'Color Crecimiento' = IF ( [Crecimiento Ventas %] >= 0, "#1F77B4", "#D62728" )
+		displayFolder: Mapas
+		lineageTag: 3fbd7ced-eeba-e947-6053-d594b40fca56
+
+	measure 'Tooltip Ubicación' = SELECTEDVALUE ( DimMunicipio[MunicipioEstado], SELECTEDVALUE ( DimEstado[Estado], "Venezuela" ) )
+		displayFolder: Mapas
+		lineageTag: 33492e42-0571-6bda-1c13-79cbe7c1a8b7
+
+	measure 'Fecha de Corte' = "Datos al 26/11/2026 · Cifras en USD"
+		displayFolder: Mapas
+		lineageTag: 24eb4fec-aabc-f127-ceb6-9e6fccb72de7
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3f5064ef-7171-b1a2-8d50-ffaaa93a7f66
+		summarizeBy: none
+		sourceColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [Orden = Int64.Type], {})
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table

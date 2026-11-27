@@ -1,0 +1,141 @@
+table FactFacturas
+	lineageTag: 0c38a26c-c626-8fc4-3aff-d3ec2fb372af
+
+	column FacturaID
+		dataType: string
+		lineageTag: b521ffc1-db98-2942-2616-ac1094f6e414
+		summarizeBy: none
+		sourceColumn: FacturaID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 656fc652-7a4b-f816-e572-e0daa344db62
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaVencimiento
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6e7ee644-3f03-42a9-0524-6a0cbd10d94f
+		summarizeBy: none
+		sourceColumn: FechaVencimiento
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ClienteID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 451407ac-ac31-1ce1-97a9-f0dd9dd176a2
+		summarizeBy: none
+		sourceColumn: ClienteID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: b064e3f2-4f29-b463-4c9d-50250f01d645
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CondicionPago
+		dataType: string
+		lineageTag: 7fd407f1-5bdc-1955-6188-c7ed6c153a9a
+		summarizeBy: none
+		sourceColumn: CondicionPago
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontoNetoUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 15878a39-63a1-d1eb-c1d5-286217c5f303
+		summarizeBy: sum
+		sourceColumn: MontoNetoUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column IVAUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 00264e0c-3a38-6873-6811-82965ca9d65d
+		summarizeBy: sum
+		sourceColumn: IVAUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontoTotalUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e2e0bb7f-0d71-34e2-df5f-c5bb4c452d25
+		summarizeBy: sum
+		sourceColumn: MontoTotalUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column CobradoUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e1a08339-205e-9861-f633-ca55b975ed17
+		summarizeBy: sum
+		sourceColumn: CobradoUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column SaldoUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 96bf04ef-78de-53bc-a512-e83e99d6b6d6
+		summarizeBy: sum
+		sourceColumn: SaldoUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiasVencidos
+		dataType: int64
+		formatString: 0
+		lineageTag: 44ad3e33-48c0-61f0-ae39-af29c1c7c1b2
+		summarizeBy: none
+		sourceColumn: DiasVencidos
+
+		annotation SummarizationSetBy = Automatic
+
+	column RangoAntiguedad
+		dataType: string
+		lineageTag: 16bdb65e-99f5-86e2-cf67-b84d3f44619b
+		summarizeBy: none
+		sourceColumn: RangoAntiguedad
+		sortByColumn: RangoOrden
+
+		annotation SummarizationSetBy = Automatic
+
+	column RangoOrden
+		dataType: int64
+		formatString: 0
+		lineageTag: af2b6056-6bd3-e5bb-2f8e-0122927960de
+		summarizeBy: none
+		sourceColumn: RangoOrden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactFacturas = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="FactFacturas",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"FacturaID", type text}, {"Fecha", type date}, {"FechaVencimiento", type date}, {"ClienteID", Int64.Type}, {"VendedorID", Int64.Type}, {"CondicionPago", type text}, {"MontoNetoUSD", type number}, {"IVAUSD", type number}, {"MontoTotalUSD", type number}, {"CobradoUSD", type number}, {"SaldoUSD", type number}, {"DiasVencidos", Int64.Type}, {"RangoAntiguedad", type text}, {"RangoOrden", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

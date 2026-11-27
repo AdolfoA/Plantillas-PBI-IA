@@ -1,0 +1,4 @@
+expression RutaExcel = "C:\Users\adolf\Downloads\Reporte_Ventas_Cobranzas_Venezuela\Datos_Ventas_Cobranzas_VE.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 37211d04-68c1-a81f-4e8f-63d598718705
+
+	annotation PBI_ResultType = Text

@@ -1,0 +1,65 @@
+{
+  "biblioteca": "Plantillas Power BI de Adolfo",
+  "actualizado": "2026-11-27",
+  "instrucciones_para_claude": "Antes de crear un reporte nuevo, revisa este catálogo y la ficha (PLANTILLA.md/plantilla.json) de la plantilla más parecida; reutiliza su modelo, medidas, estilo y grilla, y aplica sus lecciones_pbir.",
+  "plantillas": [
+    {
+      "id": "PBI-001",
+      "nombre": "Ventas y Cobranzas con Geolocalización – Venezuela",
+      "version": "1.0",
+      "estado": "Probado en Power BI Desktop (nov-2026)",
+      "dominio": "Comercial / Cuentas por cobrar",
+      "geografia": "Venezuela: 24 estados y 335 municipios con lat/lon",
+      "paginas": [
+        "Resumen ejecutivo",
+        "Ventas geográficas",
+        "Cobranzas y cartera",
+        "Clientes y vendedores"
+      ],
+      "etiquetas": [
+        "ventas",
+        "cobranzas",
+        "cuentas por cobrar",
+        "geolocalizacion",
+        "azure maps",
+        "venezuela",
+        "estados",
+        "municipios",
+        "kpi",
+        "modelo estrella"
+      ],
+      "carpeta": "plantillas/PBI-001_Geolocalizacion",
+      "ficha": "plantillas/PBI-001_Geolocalizacion/PLANTILLA.md",
+      "manifiesto": "plantillas/PBI-001_Geolocalizacion/plantilla.json"
+    }
+  ],
+  "componentes_reutilizables": [
+    {
+      "nombre": "Geografía de Venezuela",
+      "origen": "PBI-001",
+      "archivos": [
+        "plantillas/PBI-001_Geolocalizacion/datos/Venezuela_Estados_Coordenadas.csv",
+        "plantillas/PBI-001_Geolocalizacion/datos/Venezuela_Municipios_Coordenadas.csv",
+        "plantillas/PBI-001_Geolocalizacion/generadores/geo_ve.py"
+      ]
+    },
+    {
+      "nombre": "Estilo Tema Ventas VE",
+      "origen": "PBI-001",
+      "referencia": "plantillas/PBI-001_Geolocalizacion/plantilla.json#estilo"
+    },
+    {
+      "nombre": "Medidas de cartera y cobranza",
+      "origen": "PBI-001",
+      "referencia": "plantillas/PBI-001_Geolocalizacion/plantilla.json#modelo.medidas"
+    },
+    {
+      "nombre": "Generadores PBIP (helpers de visuales con roles PBIR correctos)",
+      "origen": "PBI-001",
+      "archivos": [
+        "plantillas/PBI-001_Geolocalizacion/generadores/gen_pbip.py",
+        "plantillas/PBI-001_Geolocalizacion/generadores/gen_report.py"
+      ]
+    }
+  ]
+}

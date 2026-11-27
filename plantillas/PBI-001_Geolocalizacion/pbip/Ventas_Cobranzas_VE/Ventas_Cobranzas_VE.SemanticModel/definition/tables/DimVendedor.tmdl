@@ -1,0 +1,49 @@
+table DimVendedor
+	lineageTag: 841bd19f-abd6-f94e-98d1-ed8b534c248b
+
+	column VendedorID
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ff25f7d-8677-69bf-74ea-5344c05e4f6d
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Vendedor
+		dataType: string
+		lineageTag: f0cec431-87a4-f1ac-dee3-993855e59715
+		summarizeBy: none
+		sourceColumn: Vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 6496d755-54f6-9eac-8e37-c38ea2964fd9
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column MetaMensualUSD
+		dataType: int64
+		formatString: 0
+		lineageTag: e3d805cf-4f1f-91fe-6e15-b96218475b3a
+		summarizeBy: none
+		sourceColumn: MetaMensualUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimVendedor = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="DimVendedor",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"VendedorID", Int64.Type}, {"Vendedor", type text}, {"Region", type text}, {"MetaMensualUSD", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

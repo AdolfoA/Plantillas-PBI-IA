@@ -1,0 +1,95 @@
+table DimCalendario
+	lineageTag: 582705b8-4fa2-78f6-2d97-91321633ceb2
+	dataCategory: Time
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 9a7581c0-a301-44f6-9353-5781eeeef06e
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Año'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6fea7cfa-01ad-7d44-b280-5206fa18056e
+		summarizeBy: none
+		sourceColumn: Año
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 031172a1-e604-27f9-d4e6-64f406aaa4a1
+		summarizeBy: none
+		sourceColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: string
+		lineageTag: dddc40a0-e063-9e10-6214-e0a4ec10c8a2
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesCorto
+		dataType: string
+		lineageTag: b3b2e9c2-7102-82d7-110d-d3c7a16e21a6
+		summarizeBy: none
+		sourceColumn: MesCorto
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: 82401ac0-d8cf-da7a-b438-4778f7b140f7
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AñoMes'
+		dataType: string
+		lineageTag: e87ba7f6-7b61-d949-00c4-dc1d6d16ed0e
+		summarizeBy: none
+		sourceColumn: AñoMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AñoMesNum'
+		dataType: int64
+		formatString: 0
+		lineageTag: 98c1a3dc-973e-ff0d-eded-a7bf4bc6af67
+		summarizeBy: none
+		sourceColumn: AñoMesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column DiaSemana
+		dataType: string
+		lineageTag: d5933c7b-ed1a-c63c-ee49-53e70bbf39db
+		summarizeBy: none
+		sourceColumn: DiaSemana
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCalendario = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="DimCalendario",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"Fecha", type date}, {"Año", Int64.Type}, {"MesNum", Int64.Type}, {"Mes", type text}, {"MesCorto", type text}, {"Trimestre", type text}, {"AñoMes", type text}, {"AñoMesNum", Int64.Type}, {"DiaSemana", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

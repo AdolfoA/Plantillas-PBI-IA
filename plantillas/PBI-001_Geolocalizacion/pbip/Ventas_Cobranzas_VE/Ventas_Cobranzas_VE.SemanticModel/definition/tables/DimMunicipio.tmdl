@@ -1,0 +1,95 @@
+table DimMunicipio
+	lineageTag: aa19c233-aade-f3f7-db1b-5765cf81c107
+
+	column MunicipioID
+		dataType: int64
+		formatString: 0
+		lineageTag: 82127d81-e7e6-564d-f206-323a73e372cc
+		summarizeBy: none
+		sourceColumn: MunicipioID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstadoID
+		dataType: int64
+		formatString: 0
+		lineageTag: 28d85ae5-48ca-a077-be72-cc03fc81667f
+		summarizeBy: none
+		sourceColumn: EstadoID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: 5b612f20-2e91-f259-8616-c54350475174
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Municipio
+		dataType: string
+		lineageTag: ba97d158-95b0-ddb2-77ce-7f2ca4803204
+		summarizeBy: none
+		sourceColumn: Municipio
+
+		annotation SummarizationSetBy = Automatic
+
+	column CapitalMunicipal
+		dataType: string
+		lineageTag: d7b749a1-5102-3034-2fa1-b06e8a789923
+		summarizeBy: none
+		sourceColumn: CapitalMunicipal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitud
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 6ab8feb4-55a1-c707-b345-6dfccd0083fe
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitud
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 35b1d502-da36-8c0c-3b1a-5515eb968601
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column UbicacionMapa
+		dataType: string
+		lineageTag: f9afcb27-dfa7-0421-6ad2-6ad7ce1ca691
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: UbicacionMapa
+
+		annotation SummarizationSetBy = Automatic
+
+	column MunicipioEstado
+		dataType: string
+		lineageTag: f75a600b-03e3-efca-7e46-0b982c875bbe
+		summarizeBy: none
+		sourceColumn: MunicipioEstado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimMunicipio = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="DimMunicipio",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"MunicipioID", Int64.Type}, {"EstadoID", Int64.Type}, {"Estado", type text}, {"Municipio", type text}, {"CapitalMunicipal", type text}, {"Latitud", type number}, {"Longitud", type number}, {"UbicacionMapa", type text}}),
+				    ConEtiqueta = Table.AddColumn(Tipos, "MunicipioEstado", each [Municipio] & " (" & [Estado] & ")", type text)
+				in
+				    ConEtiqueta
+
+	annotation PBI_ResultType = Table

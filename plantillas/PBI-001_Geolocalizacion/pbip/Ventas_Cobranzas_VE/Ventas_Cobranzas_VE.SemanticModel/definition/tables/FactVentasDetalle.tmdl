@@ -1,0 +1,107 @@
+table FactVentasDetalle
+	lineageTag: 266abdd7-19d0-125d-379a-00ff36bc5892
+
+	column FacturaID
+		dataType: string
+		lineageTag: 21ebc5b3-b4ab-995f-a7ac-83c192e4db77
+		summarizeBy: none
+		sourceColumn: FacturaID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: b3c8e3e8-9406-21e9-17cd-fadf146fe8ff
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ClienteID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 3adc7124-8bde-ca49-ee35-3ff033fc8427
+		summarizeBy: none
+		sourceColumn: ClienteID
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendedorID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 60e0e9a2-0d18-6922-988b-993a2a7fb704
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductoID
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 9ec9b9fc-e45d-d080-46e5-cd6e68ad0d30
+		summarizeBy: none
+		sourceColumn: ProductoID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cantidad
+		dataType: int64
+		formatString: 0
+		lineageTag: 35b21920-c9a6-d8da-83ca-ac430c601d96
+		summarizeBy: sum
+		sourceColumn: Cantidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrecioUnitarioUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3c67241f-957a-6d34-b0f3-3be3581942a4
+		summarizeBy: none
+		sourceColumn: PrecioUnitarioUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column DescuentoPct
+		dataType: double
+		formatString: #,0.00
+		lineageTag: efbebbd3-96bc-e445-c6ae-98b6dc5ddca4
+		summarizeBy: none
+		sourceColumn: DescuentoPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontoNetoUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6cfd5236-f129-960d-dcf3-5954563871e5
+		summarizeBy: sum
+		sourceColumn: MontoNetoUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostoTotalUSD
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2c28aeae-c1d7-87be-0f8d-3f6b8edc1acf
+		summarizeBy: sum
+		sourceColumn: CostoTotalUSD
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactVentasDetalle = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="FactVentasDetalle",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"FacturaID", type text}, {"Fecha", type date}, {"ClienteID", Int64.Type}, {"VendedorID", Int64.Type}, {"ProductoID", Int64.Type}, {"Cantidad", Int64.Type}, {"PrecioUnitarioUSD", type number}, {"DescuentoPct", type number}, {"MontoNetoUSD", type number}, {"CostoTotalUSD", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

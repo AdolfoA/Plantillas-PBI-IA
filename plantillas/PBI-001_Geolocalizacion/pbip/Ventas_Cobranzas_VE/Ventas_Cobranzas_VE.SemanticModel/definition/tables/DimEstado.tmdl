@@ -1,0 +1,86 @@
+table DimEstado
+	lineageTag: a425f28a-8808-48de-8aaf-6043e251f594
+
+	column EstadoID
+		dataType: int64
+		formatString: 0
+		lineageTag: cdacd25a-ed8f-43bc-d914-c0cba5f43723
+		summarizeBy: none
+		sourceColumn: EstadoID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		lineageTag: bb6acf7a-d931-4f44-429a-f26f248c923b
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodigoISO
+		dataType: string
+		lineageTag: 8e3b6bce-9057-493c-ee13-48231f8cf98b
+		summarizeBy: none
+		sourceColumn: CodigoISO
+
+		annotation SummarizationSetBy = Automatic
+
+	column Capital
+		dataType: string
+		lineageTag: d0f0bc88-b2f2-15d1-92e1-de4ebc4ea65e
+		summarizeBy: none
+		sourceColumn: Capital
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: f99eebc0-9f5c-8a71-ee95-9d3897afa640
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitud
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 7fea6e62-9a80-41d1-e08a-a769f39faed4
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitud
+		dataType: double
+		formatString: 0.00000
+		lineageTag: 2e400251-80d3-bdd9-a7d8-66745116ae78
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column UbicacionMapa
+		dataType: string
+		lineageTag: b61847f1-e792-0125-b3de-569dffb35d3c
+		dataCategory: Place
+		summarizeBy: none
+		sourceColumn: UbicacionMapa
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimEstado = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Hoja = Origen{[Item="DimEstado",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"EstadoID", Int64.Type}, {"Estado", type text}, {"CodigoISO", type text}, {"Capital", type text}, {"Region", type text}, {"Latitud", type number}, {"Longitud", type number}, {"UbicacionMapa", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

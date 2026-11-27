@@ -1,0 +1,47 @@
+relationship 432b5b36-fc25-18ed-0bce-4ef6c4f452a8
+	fromColumn: DimMunicipio.EstadoID
+	toColumn: DimEstado.EstadoID
+
+relationship 4f45ce31-53b2-92ea-c116-b654deedf163
+	fromColumn: DimCliente.MunicipioID
+	toColumn: DimMunicipio.MunicipioID
+
+relationship 12f0ab76-33b1-ee68-4bfa-8bd5a2d6396b
+	fromColumn: FactFacturas.ClienteID
+	toColumn: DimCliente.ClienteID
+
+relationship c75e79a1-a133-6ae5-979f-a479cd004141
+	fromColumn: FactFacturas.VendedorID
+	toColumn: DimVendedor.VendedorID
+
+relationship 24c9594b-1390-57ce-f91e-61dd369e1c6b
+	fromColumn: FactVentasDetalle.ClienteID
+	toColumn: DimCliente.ClienteID
+
+relationship c63f76cb-61db-98ca-f2e3-e1d922102685
+	fromColumn: FactVentasDetalle.VendedorID
+	toColumn: DimVendedor.VendedorID
+
+relationship a2dc6bbb-9be7-9aaa-5398-c14dd7b66de7
+	fromColumn: FactCobranzas.ClienteID
+	toColumn: DimCliente.ClienteID
+
+relationship f98275c4-c385-d036-9d81-5d352d4daf6a
+	fromColumn: FactCobranzas.VendedorID
+	toColumn: DimVendedor.VendedorID
+
+relationship f628338d-8fc3-ab45-6c2e-82677f6e7562
+	fromColumn: FactVentasDetalle.ProductoID
+	toColumn: DimProducto.ProductoID
+
+relationship 349679f3-6b01-240c-7990-9f7e5d142dfd
+	fromColumn: FactFacturas.Fecha
+	toColumn: DimCalendario.Fecha
+
+relationship 6ef7233a-b640-2a36-3678-58fe6c4a819c
+	fromColumn: FactVentasDetalle.Fecha
+	toColumn: DimCalendario.Fecha
+
+relationship 53e0dc52-fb5a-3363-f9eb-26a88c8333d0
+	fromColumn: FactCobranzas.FechaCobro
+	toColumn: DimCalendario.Fecha

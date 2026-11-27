@@ -1,0 +1,1188 @@
+{
+  "id": "PBI-001",
+  "nombre": "Ventas y Cobranzas con Geolocalización – Venezuela",
+  "version": "1.0",
+  "fecha": "2026-11-27",
+  "estado": "Probado en Power BI Desktop (nov-2026)",
+  "formato": "PBIP (modelo TMDL + reporte PBIR)",
+  "etiquetas": [
+    "ventas",
+    "cobranzas",
+    "cuentas por cobrar",
+    "geolocalizacion",
+    "azure maps",
+    "venezuela",
+    "estados",
+    "municipios",
+    "kpi",
+    "modelo estrella"
+  ],
+  "reutilizable_para": [
+    "Reportes comerciales con mapa por estado o municipio de Venezuela",
+    "Cartera y cobranza por zona geográfica",
+    "Cualquier hecho con cliente georreferenciado en Venezuela",
+    "Base para conectar SAP S/4HANA, Business One u otro ERP"
+  ],
+  "geografia": {
+    "pais": "Venezuela",
+    "estados": 24,
+    "municipios": 335,
+    "coordenadas": "Capital de cada municipio (aproximada, WGS84). Cargadas manualmente y verificadas visualmente; no son oficiales.",
+    "archivos": [
+      "Venezuela_Estados_Coordenadas.csv",
+      "Venezuela_Municipios_Coordenadas.csv",
+      "generadores/geo_ve.py"
+    ],
+    "claves": {
+      "DimEstado": [
+        "EstadoID",
+        "CodigoISO (VE-A..VE-Z)"
+      ],
+      "DimMunicipio": [
+        "MunicipioID",
+        "MunicipioEstado (etiqueta única 'Municipio (Estado)')"
+      ]
+    }
+  },
+  "fuente_datos": {
+    "tipo": "Excel",
+    "archivo": "Datos_Ventas_Cobranzas_VE.xlsx",
+    "parametro_ruta": "RutaExcel",
+    "datos": "Inventados: ene-2025 a nov-2026, USD, facturas de $5 a $5.000, máx. $30.000 por municipio, corte 26/11/2026"
+  },
+  "modelo": {
+    "tablas": [
+      {
+        "nombre": "DimCalendario",
+        "tipo": "fechas",
+        "columnas": [
+          {
+            "nombre": "Fecha",
+            "tipo": "dateTime",
+            "clave": true
+          },
+          {
+            "nombre": "Año",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "MesNum",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Mes",
+            "tipo": "string",
+            "ordenarPor": "MesNum"
+          },
+          {
+            "nombre": "MesCorto",
+            "tipo": "string",
+            "ordenarPor": "MesNum"
+          },
+          {
+            "nombre": "Trimestre",
+            "tipo": "string"
+          },
+          {
+            "nombre": "AñoMes",
+            "tipo": "string"
+          },
+          {
+            "nombre": "AñoMesNum",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "DiaSemana",
+            "tipo": "string"
+          }
+        ]
+      },
+      {
+        "nombre": "DimCliente",
+        "tipo": "dimension",
+        "columnas": [
+          {
+            "nombre": "ClienteID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Cliente",
+            "tipo": "string"
+          },
+          {
+            "nombre": "RIF",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Segmento",
+            "tipo": "string"
+          },
+          {
+            "nombre": "MunicipioID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "EstadoID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Estado",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Municipio",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Latitud",
+            "tipo": "double",
+            "categoriaDatos": "Latitude"
+          },
+          {
+            "nombre": "Longitud",
+            "tipo": "double",
+            "categoriaDatos": "Longitude"
+          },
+          {
+            "nombre": "DiasCredito",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "LimiteCreditoUSD",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "VendedorID",
+            "tipo": "int64"
+          }
+        ]
+      },
+      {
+        "nombre": "DimEstado",
+        "tipo": "dimension",
+        "columnas": [
+          {
+            "nombre": "EstadoID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Estado",
+            "tipo": "string",
+            "categoriaDatos": "StateOrProvince"
+          },
+          {
+            "nombre": "CodigoISO",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Capital",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Region",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Latitud",
+            "tipo": "double",
+            "categoriaDatos": "Latitude"
+          },
+          {
+            "nombre": "Longitud",
+            "tipo": "double",
+            "categoriaDatos": "Longitude"
+          },
+          {
+            "nombre": "UbicacionMapa",
+            "tipo": "string",
+            "categoriaDatos": "Place"
+          }
+        ]
+      },
+      {
+        "nombre": "DimMunicipio",
+        "tipo": "dimension",
+        "columnas": [
+          {
+            "nombre": "MunicipioID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "EstadoID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Estado",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Municipio",
+            "tipo": "string"
+          },
+          {
+            "nombre": "CapitalMunicipal",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Latitud",
+            "tipo": "double",
+            "categoriaDatos": "Latitude"
+          },
+          {
+            "nombre": "Longitud",
+            "tipo": "double",
+            "categoriaDatos": "Longitude"
+          },
+          {
+            "nombre": "UbicacionMapa",
+            "tipo": "string",
+            "categoriaDatos": "Place"
+          },
+          {
+            "nombre": "MunicipioEstado",
+            "tipo": "string"
+          }
+        ]
+      },
+      {
+        "nombre": "DimProducto",
+        "tipo": "dimension",
+        "columnas": [
+          {
+            "nombre": "ProductoID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Producto",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Categoria",
+            "tipo": "string"
+          },
+          {
+            "nombre": "PrecioUnitarioUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "CostoUnitarioUSD",
+            "tipo": "double"
+          }
+        ]
+      },
+      {
+        "nombre": "DimVendedor",
+        "tipo": "dimension",
+        "columnas": [
+          {
+            "nombre": "VendedorID",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "Vendedor",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Region",
+            "tipo": "string"
+          },
+          {
+            "nombre": "MetaMensualUSD",
+            "tipo": "int64"
+          }
+        ]
+      },
+      {
+        "nombre": "FactCobranzas",
+        "tipo": "hecho",
+        "columnas": [
+          {
+            "nombre": "CobroID",
+            "tipo": "string",
+            "oculta": true
+          },
+          {
+            "nombre": "FacturaID",
+            "tipo": "string"
+          },
+          {
+            "nombre": "FechaCobro",
+            "tipo": "dateTime"
+          },
+          {
+            "nombre": "ClienteID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "VendedorID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "MontoCobradoUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "FormaPago",
+            "tipo": "string"
+          },
+          {
+            "nombre": "DiasDesdeFactura",
+            "tipo": "int64"
+          }
+        ]
+      },
+      {
+        "nombre": "FactFacturas",
+        "tipo": "hecho",
+        "columnas": [
+          {
+            "nombre": "FacturaID",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Fecha",
+            "tipo": "dateTime"
+          },
+          {
+            "nombre": "FechaVencimiento",
+            "tipo": "dateTime"
+          },
+          {
+            "nombre": "ClienteID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "VendedorID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "CondicionPago",
+            "tipo": "string"
+          },
+          {
+            "nombre": "MontoNetoUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "IVAUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "MontoTotalUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "CobradoUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "SaldoUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "DiasVencidos",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "RangoAntiguedad",
+            "tipo": "string",
+            "ordenarPor": "RangoOrden"
+          },
+          {
+            "nombre": "RangoOrden",
+            "tipo": "int64"
+          }
+        ]
+      },
+      {
+        "nombre": "FactVentasDetalle",
+        "tipo": "hecho",
+        "columnas": [
+          {
+            "nombre": "FacturaID",
+            "tipo": "string"
+          },
+          {
+            "nombre": "Fecha",
+            "tipo": "dateTime"
+          },
+          {
+            "nombre": "ClienteID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "VendedorID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "ProductoID",
+            "tipo": "int64",
+            "oculta": true
+          },
+          {
+            "nombre": "Cantidad",
+            "tipo": "int64"
+          },
+          {
+            "nombre": "PrecioUnitarioUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "DescuentoPct",
+            "tipo": "double"
+          },
+          {
+            "nombre": "MontoNetoUSD",
+            "tipo": "double"
+          },
+          {
+            "nombre": "CostoTotalUSD",
+            "tipo": "double"
+          }
+        ]
+      }
+    ],
+    "relaciones": [
+      {
+        "desde": "DimMunicipio.EstadoID",
+        "hacia": "DimEstado.EstadoID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "DimCliente.MunicipioID",
+        "hacia": "DimMunicipio.MunicipioID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactFacturas.ClienteID",
+        "hacia": "DimCliente.ClienteID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactFacturas.VendedorID",
+        "hacia": "DimVendedor.VendedorID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactVentasDetalle.ClienteID",
+        "hacia": "DimCliente.ClienteID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactVentasDetalle.VendedorID",
+        "hacia": "DimVendedor.VendedorID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactCobranzas.ClienteID",
+        "hacia": "DimCliente.ClienteID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactCobranzas.VendedorID",
+        "hacia": "DimVendedor.VendedorID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactVentasDetalle.ProductoID",
+        "hacia": "DimProducto.ProductoID",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactFacturas.Fecha",
+        "hacia": "DimCalendario.Fecha",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactVentasDetalle.Fecha",
+        "hacia": "DimCalendario.Fecha",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      },
+      {
+        "desde": "FactCobranzas.FechaCobro",
+        "hacia": "DimCalendario.Fecha",
+        "cardinalidad": "muchos-a-uno",
+        "filtro": "único"
+      }
+    ],
+    "medidas": [
+      {
+        "nombre": "Ventas Netas",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "SUM ( FactVentasDetalle[MontoNetoUSD] )"
+      },
+      {
+        "nombre": "Facturación Total",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "SUM ( FactFacturas[MontoTotalUSD] )"
+      },
+      {
+        "nombre": "Costo de Ventas",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "SUM ( FactVentasDetalle[CostoTotalUSD] )"
+      },
+      {
+        "nombre": "Margen Bruto",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "[Ventas Netas] - [Costo de Ventas]"
+      },
+      {
+        "nombre": "Margen %",
+        "carpeta": "Ventas",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Margen Bruto], [Ventas Netas] )"
+      },
+      {
+        "nombre": "Unidades Vendidas",
+        "carpeta": "Ventas",
+        "formato": "#,0",
+        "dax": "SUM ( FactVentasDetalle[Cantidad] )"
+      },
+      {
+        "nombre": "# Facturas",
+        "carpeta": "Ventas",
+        "formato": "#,0",
+        "dax": "DISTINCTCOUNT ( FactFacturas[FacturaID] )"
+      },
+      {
+        "nombre": "Ticket Promedio",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "DIVIDE ( [Facturación Total], [# Facturas] )"
+      },
+      {
+        "nombre": "Clientes Activos",
+        "carpeta": "Ventas",
+        "formato": "#,0",
+        "dax": "DISTINCTCOUNT ( FactFacturas[ClienteID] )"
+      },
+      {
+        "nombre": "Ventas Año Anterior",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "CALCULATE ( [Ventas Netas], SAMEPERIODLASTYEAR ( DimCalendario[Fecha] ) )"
+      },
+      {
+        "nombre": "Crecimiento Ventas %",
+        "carpeta": "Ventas",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Ventas Netas] - [Ventas Año Anterior], [Ventas Año Anterior] )"
+      },
+      {
+        "nombre": "Ventas Acumuladas Año",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "TOTALYTD ( [Ventas Netas], DimCalendario[Fecha] )"
+      },
+      {
+        "nombre": "Meta Ventas",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "SUMX ( VALUES ( DimCalendario[AñoMes] ), SUM ( DimVendedor[MetaMensualUSD] ) )"
+      },
+      {
+        "nombre": "Cumplimiento Meta %",
+        "carpeta": "Ventas",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Ventas Netas], [Meta Ventas] )"
+      },
+      {
+        "nombre": "% Participación Ventas",
+        "carpeta": "Ventas",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Ventas Netas], CALCULATE ( [Ventas Netas], ALLSELECTED ( DimMunicipio ), ALLSELECTED ( DimEstado ) ) )"
+      },
+      {
+        "nombre": "Ventas Top 10 Municipios",
+        "carpeta": "Ventas",
+        "formato": "\\$#,0",
+        "dax": "VAR _r = RANKX ( ALLSELECTED ( DimMunicipio[MunicipioEstado] ), [Ventas Netas], , DESC )\nRETURN IF ( _r <= 10, [Ventas Netas] )"
+      },
+      {
+        "nombre": "Cobranza",
+        "carpeta": "Cobranzas",
+        "formato": "\\$#,0",
+        "dax": "SUM ( FactCobranzas[MontoCobradoUSD] )"
+      },
+      {
+        "nombre": "Cobranza Año Anterior",
+        "carpeta": "Cobranzas",
+        "formato": "\\$#,0",
+        "dax": "CALCULATE ( [Cobranza], SAMEPERIODLASTYEAR ( DimCalendario[Fecha] ) )"
+      },
+      {
+        "nombre": "Crecimiento Cobranza %",
+        "carpeta": "Cobranzas",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Cobranza] - [Cobranza Año Anterior], [Cobranza Año Anterior] )"
+      },
+      {
+        "nombre": "% Efectividad Cobranza",
+        "carpeta": "Cobranzas",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Cobranza], [Facturación Total] )"
+      },
+      {
+        "nombre": "Días Promedio de Cobro",
+        "carpeta": "Cobranzas",
+        "formato": "#,0",
+        "dax": "DIVIDE (\n    SUMX ( FactCobranzas, FactCobranzas[MontoCobradoUSD] * FactCobranzas[DiasDesdeFactura] ),\n    [Cobranza]\n)"
+      },
+      {
+        "nombre": "Saldo por Cobrar",
+        "carpeta": "Cartera",
+        "formato": "\\$#,0",
+        "dax": "VAR _s = SUM ( FactFacturas[SaldoUSD] )\nRETURN IF ( _s > 0, _s )"
+      },
+      {
+        "nombre": "Cartera Vencida",
+        "carpeta": "Cartera",
+        "formato": "\\$#,0",
+        "dax": "CALCULATE ( SUM ( FactFacturas[SaldoUSD] ), FactFacturas[DiasVencidos] > 0 )"
+      },
+      {
+        "nombre": "Cartera > 90 días",
+        "carpeta": "Cartera",
+        "formato": "\\$#,0",
+        "dax": "CALCULATE ( SUM ( FactFacturas[SaldoUSD] ), FactFacturas[DiasVencidos] > 90 )"
+      },
+      {
+        "nombre": "% Cartera Vencida",
+        "carpeta": "Cartera",
+        "formato": "0.0%",
+        "dax": "DIVIDE ( [Cartera Vencida], [Saldo por Cobrar] )"
+      },
+      {
+        "nombre": "Clientes con Deuda Vencida",
+        "carpeta": "Cartera",
+        "formato": "#,0",
+        "dax": "CALCULATE ( DISTINCTCOUNT ( FactFacturas[ClienteID] ), FactFacturas[DiasVencidos] > 0 )"
+      },
+      {
+        "nombre": "Saldo a la Fecha",
+        "carpeta": "Cartera",
+        "formato": "\\$#,0",
+        "dax": "VAR _f = MAX ( DimCalendario[Fecha] )\nVAR _fact = CALCULATE ( SUM ( FactFacturas[MontoTotalUSD] ), REMOVEFILTERS ( DimCalendario ), DimCalendario[Fecha] <= _f )\nVAR _cob = CALCULATE ( SUM ( FactCobranzas[MontoCobradoUSD] ), REMOVEFILTERS ( DimCalendario ), DimCalendario[Fecha] <= _f )\nRETURN _fact - _cob"
+      },
+      {
+        "nombre": "DSO (días)",
+        "carpeta": "Cartera",
+        "formato": "#,0",
+        "dax": "VAR _f = MAX ( DimCalendario[Fecha] )\nVAR _fact90 = CALCULATE ( [Facturación Total], DATESINPERIOD ( DimCalendario[Fecha], _f, -90, DAY ) )\nRETURN DIVIDE ( [Saldo a la Fecha], _fact90 ) * 90"
+      },
+      {
+        "nombre": "Color Cartera",
+        "carpeta": "Mapas",
+        "formato": null,
+        "dax": "SWITCH (\n    TRUE (),\n    ISBLANK ( [Saldo por Cobrar] ), \"#B0B7C3\",\n    [% Cartera Vencida] > 0.50, \"#C0392B\",\n    [% Cartera Vencida] > 0.30, \"#F39C12\",\n    \"#27AE60\"\n)"
+      },
+      {
+        "nombre": "Color Crecimiento",
+        "carpeta": "Mapas",
+        "formato": null,
+        "dax": "IF ( [Crecimiento Ventas %] >= 0, \"#1F77B4\", \"#D62728\" )"
+      },
+      {
+        "nombre": "Tooltip Ubicación",
+        "carpeta": "Mapas",
+        "formato": null,
+        "dax": "SELECTEDVALUE ( DimMunicipio[MunicipioEstado], SELECTEDVALUE ( DimEstado[Estado], \"Venezuela\" ) )"
+      },
+      {
+        "nombre": "Fecha de Corte",
+        "carpeta": "Mapas",
+        "formato": null,
+        "dax": "\"Datos al 26/11/2026 · Cifras en USD\""
+      }
+    ]
+  },
+  "reporte": {
+    "lienzo": "1280x720 FitToPage",
+    "segmentadores_comunes": [
+      "DimCalendario[Año]",
+      "DimCalendario[Mes]",
+      "DimEstado[Region]",
+      "DimEstado[Estado]",
+      "DimMunicipio[MunicipioEstado] (con buscador)",
+      "DimCliente[Segmento]"
+    ],
+    "paginas": [
+      {
+        "nombre": "Resumen ejecutivo",
+        "visuales": [
+          {
+            "tipo": "cardVisual",
+            "titulo": "",
+            "posicion": {
+              "x": 16,
+              "y": 142,
+              "width": 1248,
+              "height": 112
+            },
+            "roles": {
+              "Data": [
+                "_Medidas.Ventas Netas",
+                "_Medidas.Crecimiento Ventas %",
+                "_Medidas.Margen %",
+                "_Medidas.Cobranza",
+                "_Medidas.% Efectividad Cobranza",
+                "_Medidas.Saldo por Cobrar"
+              ]
+            }
+          },
+          {
+            "tipo": "lineClusteredColumnComboChart",
+            "titulo": "Ventas vs. cobranza por mes",
+            "posicion": {
+              "x": 16,
+              "y": 262,
+              "width": 768,
+              "height": 220
+            },
+            "roles": {
+              "Category": [
+                "DimCalendario.AñoMes"
+              ],
+              "Y": [
+                "_Medidas.Ventas Netas"
+              ],
+              "Y2": [
+                "_Medidas.Cobranza"
+              ]
+            }
+          },
+          {
+            "tipo": "azureMap",
+            "titulo": "Ventas por estado",
+            "posicion": {
+              "x": 794,
+              "y": 262,
+              "width": 470,
+              "height": 448
+            },
+            "roles": {
+              "Y": [
+                "DimEstado.Latitud"
+              ],
+              "X": [
+                "DimEstado.Longitud"
+              ],
+              "Size": [
+                "_Medidas.Ventas Netas"
+              ],
+              "Series": [
+                "DimEstado.Region"
+              ],
+              "Tooltips": [
+                "_Medidas.Crecimiento Ventas %",
+                "_Medidas.% Efectividad Cobranza",
+                "_Medidas.Margen %"
+              ]
+            }
+          },
+          {
+            "tipo": "clusteredBarChart",
+            "titulo": "Ventas por región",
+            "posicion": {
+              "x": 16,
+              "y": 492,
+              "width": 380,
+              "height": 218
+            },
+            "roles": {
+              "Category": [
+                "DimEstado.Region"
+              ],
+              "Y": [
+                "_Medidas.Ventas Netas"
+              ]
+            }
+          },
+          {
+            "tipo": "donutChart",
+            "titulo": "Mezcla de ventas por categoría",
+            "posicion": {
+              "x": 406,
+              "y": 492,
+              "width": 378,
+              "height": 218
+            },
+            "roles": {
+              "Category": [
+                "DimProducto.Categoria"
+              ],
+              "Y": [
+                "_Medidas.Ventas Netas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "nombre": "Ventas geográficas",
+        "visuales": [
+          {
+            "tipo": "cardVisual",
+            "titulo": "",
+            "posicion": {
+              "x": 16,
+              "y": 142,
+              "width": 1248,
+              "height": 112
+            },
+            "roles": {
+              "Data": [
+                "_Medidas.Ventas Netas",
+                "_Medidas.Ventas Año Anterior",
+                "_Medidas.Crecimiento Ventas %",
+                "_Medidas.Clientes Activos",
+                "_Medidas.Ticket Promedio",
+                "_Medidas.Unidades Vendidas"
+              ]
+            }
+          },
+          {
+            "tipo": "azureMap",
+            "titulo": "Ventas por municipio (tamaño = ventas, color = región)",
+            "posicion": {
+              "x": 16,
+              "y": 262,
+              "width": 760,
+              "height": 448
+            },
+            "roles": {
+              "Y": [
+                "DimMunicipio.Latitud"
+              ],
+              "X": [
+                "DimMunicipio.Longitud"
+              ],
+              "Size": [
+                "_Medidas.Ventas Netas"
+              ],
+              "Series": [
+                "DimEstado.Region"
+              ],
+              "Tooltips": [
+                "_Medidas.Tooltip Ubicación",
+                "_Medidas.Ventas Netas",
+                "_Medidas.Crecimiento Ventas %",
+                "_Medidas.Margen %",
+                "_Medidas.Clientes Activos"
+              ]
+            }
+          },
+          {
+            "tipo": "clusteredBarChart",
+            "titulo": "Top 10 municipios",
+            "posicion": {
+              "x": 786,
+              "y": 262,
+              "width": 478,
+              "height": 218
+            },
+            "roles": {
+              "Category": [
+                "DimMunicipio.MunicipioEstado"
+              ],
+              "Y": [
+                "_Medidas.Ventas Top 10 Municipios"
+              ]
+            }
+          },
+          {
+            "tipo": "pivotTable",
+            "titulo": "Detalle Región › Estado › Municipio",
+            "posicion": {
+              "x": 786,
+              "y": 490,
+              "width": 478,
+              "height": 220
+            },
+            "roles": {
+              "Rows": [
+                "DimEstado.Region",
+                "DimEstado.Estado",
+                "DimMunicipio.Municipio"
+              ],
+              "Values": [
+                "_Medidas.Ventas Netas",
+                "_Medidas.Crecimiento Ventas %",
+                "_Medidas.Margen %"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "nombre": "Cobranzas y cartera",
+        "visuales": [
+          {
+            "tipo": "cardVisual",
+            "titulo": "",
+            "posicion": {
+              "x": 16,
+              "y": 142,
+              "width": 1248,
+              "height": 112
+            },
+            "roles": {
+              "Data": [
+                "_Medidas.Cobranza",
+                "_Medidas.% Efectividad Cobranza",
+                "_Medidas.Cartera Vencida",
+                "_Medidas.% Cartera Vencida",
+                "_Medidas.Cartera > 90 días",
+                "_Medidas.DSO (días)"
+              ]
+            }
+          },
+          {
+            "tipo": "azureMap",
+            "titulo": "Mapa de calor de la cartera vencida",
+            "posicion": {
+              "x": 16,
+              "y": 262,
+              "width": 620,
+              "height": 448
+            },
+            "roles": {
+              "Y": [
+                "DimCliente.Latitud"
+              ],
+              "X": [
+                "DimCliente.Longitud"
+              ],
+              "Size": [
+                "_Medidas.Cartera Vencida"
+              ],
+              "Tooltips": [
+                "_Medidas.Cartera Vencida",
+                "_Medidas.% Cartera Vencida",
+                "_Medidas.Días Promedio de Cobro"
+              ]
+            }
+          },
+          {
+            "tipo": "clusteredColumnChart",
+            "titulo": "Antigüedad de la cartera",
+            "posicion": {
+              "x": 646,
+              "y": 262,
+              "width": 618,
+              "height": 218
+            },
+            "roles": {
+              "Category": [
+                "FactFacturas.RangoAntiguedad"
+              ],
+              "Y": [
+                "_Medidas.Saldo por Cobrar"
+              ]
+            }
+          },
+          {
+            "tipo": "columnChart",
+            "titulo": "Cobranza mensual por forma de pago",
+            "posicion": {
+              "x": 646,
+              "y": 490,
+              "width": 618,
+              "height": 220
+            },
+            "roles": {
+              "Category": [
+                "DimCalendario.AñoMes"
+              ],
+              "Y": [
+                "_Medidas.Cobranza"
+              ],
+              "Series": [
+                "FactCobranzas.FormaPago"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "nombre": "Clientes y vendedores",
+        "visuales": [
+          {
+            "tipo": "azureMap",
+            "titulo": "Ubicación de clientes por segmento",
+            "posicion": {
+              "x": 16,
+              "y": 140,
+              "width": 520,
+              "height": 300
+            },
+            "roles": {
+              "Y": [
+                "DimCliente.Latitud"
+              ],
+              "X": [
+                "DimCliente.Longitud"
+              ],
+              "Size": [
+                "_Medidas.Ventas Netas"
+              ],
+              "Series": [
+                "DimCliente.Segmento"
+              ],
+              "Tooltips": [
+                "_Medidas.Ventas Netas",
+                "_Medidas.Saldo por Cobrar"
+              ]
+            }
+          },
+          {
+            "tipo": "tableEx",
+            "titulo": "Desempeño de vendedores",
+            "posicion": {
+              "x": 546,
+              "y": 140,
+              "width": 718,
+              "height": 300
+            },
+            "roles": {
+              "Values": [
+                "DimVendedor.Vendedor",
+                "DimVendedor.Region",
+                "_Medidas.Ventas Netas",
+                "_Medidas.Meta Ventas",
+                "_Medidas.Cumplimiento Meta %",
+                "_Medidas.Cobranza",
+                "_Medidas.Cartera Vencida"
+              ]
+            }
+          },
+          {
+            "tipo": "tableEx",
+            "titulo": "Principales deudores",
+            "posicion": {
+              "x": 16,
+              "y": 450,
+              "width": 800,
+              "height": 260
+            },
+            "roles": {
+              "Values": [
+                "DimCliente.Cliente",
+                "DimCliente.Estado",
+                "DimCliente.Municipio",
+                "DimCliente.Segmento",
+                "_Medidas.Saldo por Cobrar",
+                "_Medidas.Cartera > 90 días",
+                "_Medidas.Días Promedio de Cobro"
+              ]
+            }
+          },
+          {
+            "tipo": "scatterChart",
+            "titulo": "Ventas vs. % cartera vencida por cliente",
+            "posicion": {
+              "x": 826,
+              "y": 450,
+              "width": 438,
+              "height": 260
+            },
+            "roles": {
+              "Category": [
+                "DimCliente.Cliente"
+              ],
+              "X": [
+                "_Medidas.Ventas Netas"
+              ],
+              "Y": [
+                "_Medidas.% Cartera Vencida"
+              ],
+              "Series": [
+                "DimCliente.Segmento"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "estilo": {
+    "tema": "Tema Ventas VE",
+    "colores_datos": [
+      "#1F4E79",
+      "#2A9D8F",
+      "#E9C46A",
+      "#F4A261",
+      "#E76F51",
+      "#4BA3C3",
+      "#8E7CC3",
+      "#3A9D5D",
+      "#6C757D",
+      "#F28FAD",
+      "#264653",
+      "#B5838D"
+    ],
+    "fondo_pagina": "#EEF2F7",
+    "contenedores": "Fondo #FFFFFF, borde #DCE3EC, radio 10, sombra inferior derecha, título Segoe UI Semibold 12",
+    "encabezado": "Banda #14365D de 68 px; logo 52 px; título Segoe UI Semibold 17pt blanco; subtítulo de página en dorado #E9C46A; fecha de corte a la derecha",
+    "grilla_px": {
+      "encabezado": "y 0, alto 68",
+      "segmentadores": "y 74, alto 62, 6 de 201 px",
+      "kpis": "y 142, alto 112",
+      "contenido": "desde y 262",
+      "margen": 16,
+      "separacion": 10
+    },
+    "logo": "StaticResources/RegisteredResources/logo_distribuidora_demo.png (reemplazable, mismo nombre)"
+  },
+  "lecciones_pbir": [
+    "report.json NO admite la propiedad 'layoutOptimization' (Desktop la rechaza al abrir).",
+    "lineClusteredColumnComboChart usa roles Category, Y (columnas) y Y2 (línea). 'ColumnY'/'LineY' deja el visual vacío.",
+    "Tarjetas: usar cardVisual con rol 'Data'; card/Values es obsoleto.",
+    "azureMap: roles Y (latitud), X (longitud), Size, Series (leyenda), Tooltips (solo medidas). No crear map/filledMap (Bing, en retiro).",
+    "Las burbujas de Azure Maps escalan contra la mayor: reducir montos no basta; ajustar bubbleLayer.bubbleRadius.",
+    "Fila de tarjetas con 6 valores: alto >= 112 px. Segmentadores desplegables: alto >= 62 px.",
+    "Hay municipios con el mismo nombre en varios estados: usar la etiqueta 'Municipio (Estado)'.",
+    "El base theme debe existir en StaticResources/SharedResources/BaseThemes/<nombre>.json y declararse en resourcePackages.",
+    "version.json = 2.0.0; definition.pbir y definition.pbism = 4.0; model.tmdl requiere defaultPowerBIDataSourceVersion: powerBI_V3.",
+    "Carpetas de páginas y visuales: 20 caracteres hexadecimales.",
+    "Después de editar los archivos: cerrar Desktop SIN guardar y volver a abrir el .pbip; la primera vez pulsar Actualizar."
+  ],
+  "archivos": {
+    "pbip": "pbip/Ventas_Cobranzas_VE/Ventas_Cobranzas_VE.pbip",
+    "ficha": "PLANTILLA.md",
+    "manifiesto": "plantilla.json",
+    "datos": [
+      "datos/Datos_Ventas_Cobranzas_VE.xlsx",
+      "datos/Venezuela_Estados_Coordenadas.csv",
+      "datos/Venezuela_Municipios_Coordenadas.csv",
+      "datos/Medidas_DAX.dax"
+    ],
+    "generadores": [
+      "generadores/geo_ve.py",
+      "generadores/gen.py",
+      "generadores/gen_pbip.py",
+      "generadores/gen_report.py"
+    ]
+  }
+}
